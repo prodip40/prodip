@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "System user (Passenger, Admin, Verifier)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["passenger", "admin", "verifier"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Train": {
+      "title": "Train",
+      "description": "Railway train details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "number": { "type": "string" },
+        "totalSeats": { "type": "integer" },
+        "classes": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "name", "number"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Train schedule and route",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "trainId": { "type": "string" },
+        "source": { "type": "string" },
+        "destination": { "type": "string" },
+        "departureTime": { "type": "string", "format": "date-time" },
+        "arrivalTime": { "type": "string", "format": "date-time" },
+        "basePrice": { "type": "number" }
+      },
+      "required": ["id", "trainId", "source", "destination", "departureTime"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Ticket booking record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "passengerId": { "type": "string" },
+        "scheduleId": { "type": "string" },
+        "seatNumbers": { "type": "array", "items": { "type": "string" } },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["confirmed", "cancelled", "refunded"] },
+        "qrCode": { "type": "string" },
+        "blockchainHash": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "passengerId", "scheduleId", "status"]
+    },
+    "BlockchainLog": {
+      "title": "BlockchainLog",
+      "description": "Immutable audit trail proof",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["ISSUE", "CANCEL", "VERIFY"] },
+        "entityId": { "type": "string" },
+        "hash": { "type": "string" },
+        "previousHash": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "entityId", "hash"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/trains/{trainId}": {
+      "schema": "Train",
+      "description": "Train inventory"
+    },
+    "/schedules/{scheduleId}": {
+      "schema": "Schedule",
+      "description": "Train schedules"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Ticket bookings"
+    },
+    "/blockchain_logs/{logId}": {
+      "schema": "BlockchainLog",
+      "description": "Audit trail logs"
+    }
+  }
+}

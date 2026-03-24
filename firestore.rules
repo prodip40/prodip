@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    function isVerifier() {
+      return isAuthenticated() && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'verifier';
+    }
+
+    // User profiles
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+    }
+
+    // Trains
+    match /trains/{trainId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Schedules
+    match /schedules/{scheduleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Bookings
+    match /bookings/{bookingId} {
+      allow read: if isOwner(resource.data.passengerId) || isAdmin() || isVerifier();
+      allow create: if isAuthenticated() && request.resource.data.passengerId == request.auth.uid;
+      allow update: if (isOwner(resource.data.passengerId) && request.resource.data.status == 'cancelled') || isAdmin();
+    }
+
+    // Blockchain Logs (Audit Trail)
+    match /blockchain_logs/{logId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated(); // Only system should create, but for MVP we allow authenticated users
+      allow update, delete: if false; // Immutable
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Bangladesh Railway Blockchain Ticketing",
+  "description": "A secure railway ticketing platform with a blockchain audit trail, QR verification, and real-time seat management.",
+  "requestFramePermissions": ["camera"]
+}
